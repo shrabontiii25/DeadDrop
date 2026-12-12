@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AcousticApp } from "./components/AcousticApp";
 import { DesktopIcon } from "./components/DesktopIcon";
 import { ImageEnhancerApp } from "./components/ImageEnhancerApp";
@@ -25,7 +25,7 @@ const ICON_SUBTITLES: Record<AppId, string> = {
 
 export function App() {
   const [windows, setWindows] = useState<WindowState[]>(INITIAL_WINDOWS);
-  const [topZ, setTopZ] = useState<number>(5);
+  const topZRef = useRef<number>(5);
   const [focusedId, setFocusedId] = useState<AppId>("vault");
   const [secondsLeft, setSecondsLeft] = useState<number>(CASE_047.wipeDurationSec);
   const [phase] = useState<GamePhase>("active");
@@ -46,23 +46,19 @@ export function App() {
 
   const focusWindow = (id: AppId) => {
     setFocusedId(id);
-    setTopZ((prevZ) => {
-      const nextZ = prevZ + 1;
-      setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, zIndex: nextZ } : w)));
-      return nextZ;
-    });
+    topZRef.current += 1;
+    const nextZ = topZRef.current;
+    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, zIndex: nextZ } : w)));
   };
 
   const openOrFocusApp = (id: AppId) => {
     audioEngine.playTone(540, 0.045);
     setFocusedId(id);
-    setTopZ((prevZ) => {
-      const nextZ = prevZ + 1;
-      setWindows((prev) =>
-        prev.map((w) => (w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: nextZ } : w))
-      );
-      return nextZ;
-    });
+    topZRef.current += 1;
+    const nextZ = topZRef.current;
+    setWindows((prev) =>
+      prev.map((w) => (w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: nextZ } : w))
+    );
   };
 
   const handleDockClick = (id: AppId) => {
