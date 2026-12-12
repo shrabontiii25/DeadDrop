@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { verifyVaultPin } from "../data/caseData";
 import { CaseConfig } from "../types/os";
 import { audioEngine } from "../utils/audioSynth";
@@ -21,38 +21,73 @@ export function VaultApp({ activeCase, onUnlock }: VaultAppProps) {
     setAttempts(0);
   }, [activeCase.caseId]);
 
-  const handleKey = (key: string) => {
-    if (key === "CLR") {
-      audioEngine.playTone(320, 0.05);
-      setPin("");
-      setStatusMsg("CLEARED");
-      return;
-    }
-
-    if (key === "ENT") {
-      if (pin.length < 4) {
-        audioEngine.playTone(220, 0.09, "sawtooth");
-        setStatusMsg("4 DIGITS REQ");
+  const handleKey = useCallback(
+    (key: string) => {
+      if (key === "CLR") {
+        audioEngine.playTone(320, 0.05);
+        setPin("");
+        setStatusMsg("CLEARED");
         return;
       }
-      if (verifyVaultPin(pin, activeCase.vaultPin)) {
-        audioEngine.playTone(880, 0.18);
-        setStatusMsg("ACCEPTED");
-        onUnlock();
-      } else {
-        audioEngine.playTone(170, 0.18, "sawtooth");
-        setAttempts((a) => a + 1);
-        setPin("");
-        setStatusMsg(`DENIED (${attempts + 1})`);
-      }
-      return;
-    }
 
-    if (pin.length < 4) {
-      audioEngine.playTone(460 + Number(key) * 28, 0.055);
-      setPin((prev) => prev + key);
-    }
-  };
+      if (key === "BKSP") {
+        audioEngine.playTone(340, 0.045);
+        setPin((prev) => prev.slice(0, -1));
+        setStatusMsg("DIGIT REMOVED");
+        return;
+      }
+
+      if (key === "ENT") {
+        if (pin.length < 4) {
+          audioEngine.playTone(220, 0.09, "sawtooth");
+          setStatusMsg("4 DIGITS REQ");
+          return;
+        }
+        if (verifyVaultPin(pin, activeCase.vaultPin)) {
+          audioEngine.playTone(880, 0.18);
+          setStatusMsg("ACCEPTED");
+          onUnlock();
+        } else {
+          audioEngine.playTone(170, 0.18, "sawtooth");
+          setAttempts((a) => a + 1);
+          setPin("");
+          setStatusMsg(`DENIED (${attempts + 1})`);
+        }
+        return;
+      }
+
+      if (/^[0-9]$/.test(key) && pin.length < 4) {
+        audioEngine.playTone(460 + Number(key) * 28, 0.055);
+        setPin((prev) => prev + key);
+      }
+    },
+    [activeCase.vaultPin, attempts, onUnlock, pin]
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        handleKey(e.key);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        handleKey("ENT");
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        handleKey("BKSP");
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        handleKey("CLR");
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleKey]);
 
   const slots = Array.from({ length: 4 }, (_, idx) => pin[idx] ?? "•");
 
@@ -83,6 +118,7 @@ export function VaultApp({ activeCase, onUnlock }: VaultAppProps) {
           const isClear = key === "CLR";
           return (
             <button
+              type="button"
               key={key}
               onClick={() => handleKey(key)}
               style={{
@@ -105,6 +141,10 @@ export function VaultApp({ activeCase, onUnlock }: VaultAppProps) {
             </button>
           );
         })}
+      </div>
+
+      <div style={{ fontSize: 9.5, color: "var(--text-muted)", textAlign: "center" }}>
+        KEYS: 0–9 · ENTER · BACKSPACE · ESC
       </div>
     </div>
   );
