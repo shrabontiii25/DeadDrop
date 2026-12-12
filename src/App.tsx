@@ -13,12 +13,12 @@ import { AppId, GamePhase, WindowState } from "./types/os";
 import { audioEngine } from "./utils/audioSynth";
 
 const INITIAL_WINDOWS: WindowState[] = [
-  { id: "brief", title: "Case Directive", fileName: "case.brief", isOpen: true, isMinimized: false, x: 168, y: 56, width: 410, height: 265, zIndex: 2 },
-  { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 168, y: 338, width: 410, height: 245, zIndex: 3 },
-  { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: true, isMinimized: false, x: 596, y: 56, width: 410, height: 295, zIndex: 3 },
-  { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: false, isMinimized: false, x: 596, y: 368, width: 410, height: 245, zIndex: 2 },
-  { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 640, y: 140, width: 390, height: 245, zIndex: 2 },
-  { id: "vault", title: "Dead-Man Override", fileName: "vault.lock", isOpen: true, isMinimized: false, x: 1024, y: 56, width: 320, height: 270, zIndex: 4 },
+  { id: "brief", title: "Case Directive", fileName: "case.brief", isOpen: true, isMinimized: false, x: 306, y: 20, width: 390, height: 255, zIndex: 2 },
+  { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 306, y: 292, width: 390, height: 245, zIndex: 3 },
+  { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: true, isMinimized: false, x: 714, y: 20, width: 390, height: 290, zIndex: 3 },
+  { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: false, isMinimized: false, x: 714, y: 326, width: 390, height: 240, zIndex: 2 },
+  { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 740, y: 110, width: 380, height: 240, zIndex: 2 },
+  { id: "vault", title: "Dead-Man Override", fileName: "vault.lock", isOpen: true, isMinimized: false, x: 1122, y: 20, width: 296, height: 265, zIndex: 4 },
 ];
 
 const ICON_SUBTITLES: Record<AppId, string> = {
@@ -221,9 +221,9 @@ export function App() {
           style={{
             position: "absolute",
             left: 16,
-            top: 16,
-            display: "flex",
-            flexDirection: "column",
+            top: 20,
+            display: "grid",
+            gridTemplateColumns: "repeat(2, 132px)",
             gap: 10,
             zIndex: 1,
           }}
