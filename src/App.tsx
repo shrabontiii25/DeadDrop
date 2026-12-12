@@ -1,18 +1,32 @@
 import { useEffect, useState } from "react";
+import { AcousticApp } from "./components/AcousticApp";
+import { DesktopIcon } from "./components/DesktopIcon";
+import { ImageEnhancerApp } from "./components/ImageEnhancerApp";
+import { WindowFrame } from "./components/WindowFrame";
 import { CASE_047 } from "./data/caseData";
 import { AppId, GamePhase, WindowState } from "./types/os";
 import { audioEngine } from "./utils/audioSynth";
 
 const INITIAL_WINDOWS: WindowState[] = [
-  { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 48, y: 64, width: 420, height: 270, zIndex: 2 },
-  { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: false, isMinimized: false, x: 110, y: 92, width: 420, height: 300, zIndex: 1 },
-  { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: true, isMinimized: false, x: 500, y: 64, width: 460, height: 270, zIndex: 3 },
-  { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 180, y: 130, width: 400, height: 260, zIndex: 1 },
-  { id: "vault", title: "Dead-Man Override", fileName: "vault.lock", isOpen: true, isMinimized: false, x: 500, y: 356, width: 340, height: 260, zIndex: 4 },
+  { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 156, y: 58, width: 420, height: 245, zIndex: 2 },
+  { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: true, isMinimized: false, x: 184, y: 326, width: 420, height: 295, zIndex: 3 },
+  { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: false, isMinimized: false, x: 604, y: 58, width: 450, height: 260, zIndex: 1 },
+  { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 624, y: 120, width: 400, height: 250, zIndex: 1 },
+  { id: "vault", title: "Dead-Man Override", fileName: "vault.lock", isOpen: true, isMinimized: false, x: 604, y: 336, width: 340, height: 260, zIndex: 4 },
 ];
+
+const ICON_SUBTITLES: Record<AppId, string> = {
+  audio: "Audio Capture",
+  image: "Bay Still",
+  logs: "Auth Journal",
+  comms: "Relay Thread",
+  vault: "PIN Override",
+};
 
 export function App() {
   const [windows, setWindows] = useState<WindowState[]>(INITIAL_WINDOWS);
+  const [topZ, setTopZ] = useState<number>(5);
+  const [focusedId, setFocusedId] = useState<AppId>("vault");
   const [secondsLeft, setSecondsLeft] = useState<number>(CASE_047.wipeDurationSec);
   const [phase] = useState<GamePhase>("active");
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
@@ -30,11 +44,49 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [phase]);
 
-  const toggleApp = (id: AppId) => {
-    audioEngine.playTone(520, 0.05);
-    setWindows((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, isOpen: !w.isOpen, isMinimized: false } : w))
-    );
+  const focusWindow = (id: AppId) => {
+    setFocusedId(id);
+    setTopZ((prevZ) => {
+      const nextZ = prevZ + 1;
+      setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, zIndex: nextZ } : w)));
+      return nextZ;
+    });
+  };
+
+  const openOrFocusApp = (id: AppId) => {
+    audioEngine.playTone(540, 0.045);
+    setFocusedId(id);
+    setTopZ((prevZ) => {
+      const nextZ = prevZ + 1;
+      setWindows((prev) =>
+        prev.map((w) => (w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: nextZ } : w))
+      );
+      return nextZ;
+    });
+  };
+
+  const handleDockClick = (id: AppId) => {
+    const target = windows.find((w) => w.id === id);
+    if (!target) return;
+    if (target.isOpen && !target.isMinimized && focusedId === id) {
+      minimizeWindow(id);
+    } else {
+      openOrFocusApp(id);
+    }
+  };
+
+  const moveWindow = (id: AppId, x: number, y: number) => {
+    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, x, y } : w)));
+  };
+
+  const minimizeWindow = (id: AppId) => {
+    audioEngine.playTone(360, 0.04);
+    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, isMinimized: true } : w)));
+  };
+
+  const closeWindow = (id: AppId) => {
+    audioEngine.playTone(280, 0.05);
+    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, isOpen: false, isMinimized: false } : w)));
   };
 
   const toggleMute = () => {
@@ -43,9 +95,25 @@ export function App() {
     audioEngine.setMuted(next);
   };
 
+  const renderWindowContent = (id: AppId) => {
+    switch (id) {
+      case "audio":
+        return <AcousticApp />;
+      case "image":
+        return <ImageEnhancerApp />;
+      default:
+        return (
+          <p style={{ color: "var(--text-muted)", fontFamily: "var(--font-mono)", fontSize: 12 }}>
+            Module queued for PR #2 ({id}).
+          </p>
+        );
+    }
+  };
+
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const secs = String(secondsLeft % 60).padStart(2, "0");
-  const timerColor = secondsLeft <= 60 ? "var(--accent-maroon)" : secondsLeft <= 180 ? "var(--accent-amber)" : "var(--accent-mint)";
+  const timerColor =
+    secondsLeft <= 60 ? "var(--accent-maroon)" : secondsLeft <= 180 ? "var(--accent-amber)" : "var(--accent-mint)";
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
@@ -60,6 +128,7 @@ export function App() {
           justifyContent: "space-between",
           fontFamily: "var(--font-mono)",
           fontSize: 12,
+          zIndex: 500,
         }}
       >
         <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
@@ -87,32 +156,45 @@ export function App() {
         </div>
       </header>
 
-      <main style={{ flex: 1, position: "relative", padding: 20 }}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
-          {windows
-            .filter((w) => w.isOpen && !w.isMinimized)
-            .map((win) => (
-              <section
-                key={win.id}
-                style={{
-                  width: win.width,
-                  minHeight: 180,
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border-subtle)",
-                  borderRadius: 8,
-                  padding: 14,
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 12,
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10, borderBottom: "1px solid var(--border-subtle)", paddingBottom: 6 }}>
-                  <span>{win.fileName}</span>
-                  <span style={{ color: "var(--text-muted)" }}>{win.title}</span>
-                </div>
-                <p style={{ color: "var(--text-muted)" }}>Module scaffold ready — interactive view next.</p>
-              </section>
-            ))}
-        </div>
+      <main style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+        <aside
+          style={{
+            position: "absolute",
+            left: 18,
+            top: 18,
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            zIndex: 1,
+          }}
+        >
+          {windows.map((win) => (
+            <DesktopIcon
+              key={win.id}
+              id={win.id}
+              fileName={win.fileName}
+              subtitle={ICON_SUBTITLES[win.id]}
+              isOpen={win.isOpen}
+              onOpen={openOrFocusApp}
+            />
+          ))}
+        </aside>
+
+        {windows
+          .filter((w) => w.isOpen && !w.isMinimized)
+          .map((win) => (
+            <WindowFrame
+              key={win.id}
+              win={win}
+              isFocused={focusedId === win.id}
+              onFocus={focusWindow}
+              onMove={moveWindow}
+              onMinimize={minimizeWindow}
+              onClose={closeWindow}
+            >
+              {renderWindowContent(win.id)}
+            </WindowFrame>
+          ))}
       </main>
 
       <footer
@@ -124,16 +206,17 @@ export function App() {
           alignItems: "center",
           justifyContent: "center",
           gap: 10,
+          zIndex: 500,
         }}
       >
         {windows.map((win) => (
           <button
             key={win.id}
-            onClick={() => toggleApp(win.id)}
+            onClick={() => handleDockClick(win.id)}
             style={{
               background: win.isOpen ? "var(--bg-elevated)" : "transparent",
-              color: win.isOpen ? "var(--accent-mint)" : "var(--text-muted)",
-              border: "1px solid var(--border-subtle)",
+              color: win.isOpen && !win.isMinimized ? "var(--accent-mint)" : "var(--text-muted)",
+              border: `1px solid ${focusedId === win.id && win.isOpen ? "rgba(94, 194, 143, 0.45)" : "var(--border-subtle)"}`,
               padding: "5px 12px",
               borderRadius: 6,
               cursor: "pointer",
