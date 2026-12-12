@@ -1,22 +1,24 @@
-import { CASE_047 } from "../data/caseData";
-import { GamePhase } from "../types/os";
+import { CaseConfig, GamePhase } from "../types/os";
 
 interface EndScreenModalProps {
+  activeCase: CaseConfig;
   phase: GamePhase;
   secondsLeft: number;
   onReset: () => void;
+  onNextCase: () => void;
 }
 
-export function EndScreenModal({ phase, secondsLeft, onReset }: EndScreenModalProps) {
+export function EndScreenModal({ activeCase, phase, secondsLeft, onReset, onNextCase }: EndScreenModalProps) {
   if (phase === "active") return null;
 
   const won = phase === "unlocked";
-  const elapsed = CASE_047.wipeDurationSec - secondsLeft;
+  const elapsed = activeCase.wipeDurationSec - secondsLeft;
   const mins = String(Math.floor(elapsed / 60)).padStart(2, "0");
   const secs = String(elapsed % 60).padStart(2, "0");
 
   return (
     <div
+      className="win-animate"
       style={{
         position: "fixed",
         inset: 0,
@@ -43,7 +45,7 @@ export function EndScreenModal({ phase, secondsLeft, onReset }: EndScreenModalPr
         }}
       >
         <div style={{ color: won ? "var(--accent-mint)" : "var(--accent-maroon)", fontSize: 12, fontWeight: 700 }}>
-          {CASE_047.caseId} // {won ? "WIPE ABORTED" : "DEAD-MAN TRIGGERED"}
+          {activeCase.caseId} // {won ? "WIPE ABORTED" : "DEAD-MAN TRIGGERED"}
         </div>
 
         <h2 style={{ fontFamily: "var(--font-display)", fontSize: 22 }}>
@@ -52,27 +54,48 @@ export function EndScreenModal({ phase, secondsLeft, onReset }: EndScreenModalPr
 
         <p style={{ color: "var(--text-muted)", fontSize: 12, lineHeight: 1.55 }}>
           {won
-            ? `Override PIN ${CASE_047.vaultPin} verified in ${mins}:${secs}. Acoustic capture, bay serial tag, and operator relay logs remain intact.`
-            : "Countdown reached 00:00 before the 4-digit override PIN was entered. All volatile evidence volumes have been wiped."}
+            ? `Override PIN ${activeCase.vaultPin} verified in ${mins}:${secs}. All workstation evidence artifacts remain intact.`
+            : "Countdown reached 00:00 before the 4-digit override PIN was entered. Volatile volumes have been wiped."}
         </p>
 
-        <button
-          onClick={onReset}
-          style={{
-            marginTop: 4,
-            background: won ? "var(--accent-mint)" : "var(--accent-maroon)",
-            color: won ? "#111113" : "var(--text-primary)",
-            border: "none",
-            borderRadius: 6,
-            padding: "9px 14px",
-            fontWeight: 700,
-            cursor: "pointer",
-            fontFamily: "inherit",
-            fontSize: 12,
-          }}
-        >
-          REBOOT WORKSTATION
-        </button>
+        <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
+          {won && (
+            <button
+              onClick={onNextCase}
+              style={{
+                flex: 1,
+                background: "var(--accent-mint)",
+                color: "#111113",
+                border: "none",
+                borderRadius: 6,
+                padding: "9px 14px",
+                fontWeight: 700,
+                cursor: "pointer",
+                fontFamily: "inherit",
+                fontSize: 12,
+              }}
+            >
+              NEXT CASE →
+            </button>
+          )}
+          <button
+            onClick={onReset}
+            style={{
+              flex: won ? 0 : 1,
+              background: won ? "var(--bg-elevated)" : "var(--accent-maroon)",
+              color: "var(--text-primary)",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: 6,
+              padding: "9px 14px",
+              fontWeight: 700,
+              cursor: "pointer",
+              fontFamily: "inherit",
+              fontSize: 12,
+            }}
+          >
+            RETRY CASE
+          </button>
+        </div>
       </div>
     </div>
   );

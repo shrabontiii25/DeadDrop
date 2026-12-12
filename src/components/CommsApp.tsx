@@ -1,15 +1,25 @@
-import { FormEvent, useState } from "react";
-import { CASE_047 } from "../data/caseData";
+import { FormEvent, useEffect, useState } from "react";
+import { CaseConfig } from "../types/os";
 import { audioEngine } from "../utils/audioSynth";
 
-export function CommsApp() {
+interface CommsAppProps {
+  activeCase: CaseConfig;
+}
+
+export function CommsApp({ activeCase }: CommsAppProps) {
   const [unlocked, setUnlocked] = useState(false);
   const [passInput, setPassInput] = useState("");
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    setUnlocked(false);
+    setPassInput("");
+    setError("");
+  }, [activeCase.caseId]);
+
   const handleUnlock = (e: FormEvent) => {
     e.preventDefault();
-    if (passInput.trim().toUpperCase() === CASE_047.commsPassphrase) {
+    if (passInput.trim().toUpperCase() === activeCase.commsPassphrase) {
       audioEngine.playTone(740, 0.1);
       setUnlocked(true);
       setError("");
@@ -76,8 +86,8 @@ export function CommsApp() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "var(--font-mono)", fontSize: 11 }}>
-      <div style={{ color: "var(--accent-mint)", fontWeight: 700 }}>CHANNEL DECRYPTED // {CASE_047.commsPassphrase}</div>
-      {CASE_047.messages.map((msg) => (
+      <div style={{ color: "var(--accent-mint)", fontWeight: 700 }}>CHANNEL DECRYPTED // {activeCase.commsPassphrase}</div>
+      {activeCase.messages.map((msg) => (
         <div
           key={msg.id}
           style={{

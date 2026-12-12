@@ -1,25 +1,34 @@
-import { useEffect, useRef, useState } from "react";
-import { CASE_047 } from "../data/caseData";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CaseConfig } from "../types/os";
 import { audioEngine } from "../utils/audioSynth";
 
-const TOTAL_SEC = 3.6;
+interface AcousticAppProps {
+  activeCase: CaseConfig;
+}
+
+const TOTAL_SEC = 3.8;
 
 function buildSpikeTimes(pattern: [number, number]): number[] {
   const [first, second] = pattern;
   const times: number[] = [];
-  for (let i = 0; i < first; i++) times.push(0.45 + i * 0.35);
-  for (let j = 0; j < second; j++) times.push(2.15 + j * 0.35);
+  for (let i = 0; i < first; i++) times.push(0.4 + i * 0.3);
+  for (let j = 0; j < second; j++) times.push(2.1 + j * 0.3);
   return times;
 }
 
-export function AcousticApp() {
+export function AcousticApp({ activeCase }: AcousticAppProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<1 | 0.5>(1);
   const [progress, setProgress] = useState(0);
 
-  const spikes = buildSpikeTimes(CASE_047.knockPattern);
+  const spikes = useMemo(() => buildSpikeTimes(activeCase.knockPattern), [activeCase.knockPattern]);
+
+  useEffect(() => {
+    setProgress(0);
+    setIsPlaying(false);
+  }, [activeCase.caseId]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -50,13 +59,12 @@ export function AcousticApp() {
     ctx.lineTo(w, midY);
     ctx.stroke();
 
-    // Baseline noise floor + acoustic knock bursts
     for (let px = 4; px < w - 4; px += 4) {
       const t = (px / w) * TOTAL_SEC;
       let amp = 4 + ((px * 17) % 7);
       let isSpike = false;
       for (const s of spikes) {
-        if (Math.abs(t - s) < 0.055) {
+        if (Math.abs(t - s) < 0.05) {
           amp = 42;
           isSpike = true;
           break;
@@ -123,9 +131,9 @@ export function AcousticApp() {
 
       <canvas
         ref={canvasRef}
-        width={392}
-        height={112}
-        style={{ width: "100%", height: 112, borderRadius: 6, border: "1px solid var(--border-subtle)" }}
+        width={382}
+        height={110}
+        style={{ width: "100%", height: 110, borderRadius: 6, border: "1px solid var(--border-subtle)" }}
       />
 
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

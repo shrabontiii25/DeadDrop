@@ -1,17 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { verifyVaultPin } from "../data/caseData";
+import { CaseConfig } from "../types/os";
 import { audioEngine } from "../utils/audioSynth";
 
 interface VaultAppProps {
+  activeCase: CaseConfig;
   onUnlock: () => void;
 }
 
 const KEYPAD = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "CLR", "0", "ENT"];
 
-export function VaultApp({ onUnlock }: VaultAppProps) {
+export function VaultApp({ activeCase, onUnlock }: VaultAppProps) {
   const [pin, setPin] = useState("");
   const [statusMsg, setStatusMsg] = useState("ENTER 4-DIGIT PIN");
   const [attempts, setAttempts] = useState(0);
+
+  useEffect(() => {
+    setPin("");
+    setStatusMsg("ENTER 4-DIGIT PIN");
+    setAttempts(0);
+  }, [activeCase.caseId]);
 
   const handleKey = (key: string) => {
     if (key === "CLR") {
@@ -27,7 +35,7 @@ export function VaultApp({ onUnlock }: VaultAppProps) {
         setStatusMsg("4 DIGITS REQ");
         return;
       }
-      if (verifyVaultPin(pin)) {
+      if (verifyVaultPin(pin, activeCase.vaultPin)) {
         audioEngine.playTone(880, 0.18);
         setStatusMsg("ACCEPTED");
         onUnlock();
