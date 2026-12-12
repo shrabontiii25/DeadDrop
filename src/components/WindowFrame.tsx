@@ -11,6 +11,21 @@ interface WindowFrameProps {
   children: ReactNode;
 }
 
+const CONTROL_BTN_STYLE = {
+  width: 22,
+  height: 22,
+  padding: 0,
+  borderRadius: 4,
+  border: "1px solid var(--border-subtle)",
+  background: "var(--bg-surface)",
+  cursor: "pointer",
+  fontFamily: "var(--font-mono)",
+  fontSize: 12,
+  lineHeight: 1,
+  display: "inline-grid",
+  placeItems: "center",
+} as const;
+
 export function WindowFrame({
   win,
   isFocused,
@@ -23,7 +38,7 @@ export function WindowFrame({
   const dragOrigin = useRef<{ offsetX: number; offsetY: number } | null>(null);
 
   const handleMouseDownTitle = (e: ReactMouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).tagName === "BUTTON") return;
+    if ((e.target as HTMLElement).closest("button")) return;
     onFocus(win.id);
     dragOrigin.current = {
       offsetX: e.clientX - win.x,
@@ -97,36 +112,18 @@ export function WindowFrame({
           <span style={{ color: "var(--text-muted)" }}>— {win.title}</span>
         </div>
 
-        <div style={{ display: "flex", gap: 6 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <button
             onClick={() => onMinimize(win.id)}
             title="Minimize"
-            style={{
-              width: 20,
-              height: 20,
-              borderRadius: 4,
-              border: "1px solid var(--border-subtle)",
-              background: "var(--bg-surface)",
-              color: "var(--text-primary)",
-              cursor: "pointer",
-              fontFamily: "inherit",
-            }}
+            style={{ ...CONTROL_BTN_STYLE, color: "var(--text-primary)" }}
           >
-            _
+            <span style={{ transform: "translateY(-2px)" }}>_</span>
           </button>
           <button
             onClick={() => onClose(win.id)}
             title="Close"
-            style={{
-              width: 20,
-              height: 20,
-              borderRadius: 4,
-              border: "1px solid var(--border-subtle)",
-              background: "var(--bg-surface)",
-              color: "var(--accent-maroon)",
-              cursor: "pointer",
-              fontFamily: "inherit",
-            }}
+            style={{ ...CONTROL_BTN_STYLE, color: "var(--accent-maroon)" }}
           >
             ×
           </button>
