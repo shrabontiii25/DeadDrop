@@ -1,4 +1,4 @@
-export type AppId = "audio" | "image" | "logs" | "comms" | "vault";
+export type AppId = "brief" | "audio" | "image" | "logs" | "comms" | "vault";
 
 export type GamePhase = "active" | "unlocked" | "wiped";
 
