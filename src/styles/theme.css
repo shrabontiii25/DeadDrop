@@ -2,7 +2,8 @@
   --bg-canvas: #111113;
   --bg-surface: #19181b;
   --bg-elevated: #222026;
-  --border-subtle: rgba(243, 239, 234, 0.12);
+  --border-subtle: rgba(243, 239, 234, 0.11);
+  --border-strong: rgba(243, 239, 234, 0.22);
   --text-primary: #f3efea;
   --text-muted: #9c989d;
   --accent-maroon: #9e2a47;
@@ -21,8 +22,11 @@
 
 body {
   background-color: var(--bg-canvas);
-  background-image: radial-gradient(rgba(243, 239, 234, 0.08) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image:
+    radial-gradient(circle at 75% 22%, rgba(94, 194, 143, 0.06), transparent 44%),
+    radial-gradient(circle at 18% 82%, rgba(158, 42, 71, 0.07), transparent 48%),
+    radial-gradient(rgba(243, 239, 234, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
   color: var(--text-primary);
   font-family: var(--font-sans);
   height: 100vh;
@@ -36,11 +40,59 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.025) 0px,
-    rgba(255, 255, 255, 0.025) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+  background:
+    radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.02) 0px,
+      rgba(255, 255, 255, 0.02) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  background: #27252c;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-mint);
+  border: 2px solid #111113;
+  box-shadow: 0 0 8px rgba(94, 194, 143, 0.55);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-mint);
+  border: 2px solid #111113;
+  box-shadow: 0 0 8px rgba(94, 194, 143, 0.55);
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #131215;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2d2b33;
+  border-radius: 999px;
 }
