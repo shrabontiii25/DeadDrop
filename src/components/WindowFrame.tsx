@@ -11,6 +11,19 @@ interface WindowFrameProps {
   children: ReactNode;
 }
 
+const CONTROL_BTN_STYLE = {
+  width: 22,
+  height: 22,
+  padding: 0,
+  borderRadius: 4,
+  border: "1px solid var(--border-subtle)",
+  background: "var(--bg-surface)",
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
+
 export function WindowFrame({
   win,
   isFocused,
@@ -103,48 +116,23 @@ export function WindowFrame({
             onClick={() => onMinimize(win.id)}
             title="Minimize"
             aria-label="Minimize window"
-            style={{
-              width: 24,
-              height: 24,
-              padding: 0,
-              borderRadius: 4,
-              border: "1px solid var(--border-subtle)",
-              background: "var(--bg-surface)",
-              color: "var(--text-primary)",
-              cursor: "pointer",
-              fontFamily: "var(--font-mono)",
-              fontSize: 12,
-              lineHeight: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            style={{ ...CONTROL_BTN_STYLE, color: "var(--text-primary)" }}
           >
-            _
+            <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.6">
+              <line x1="1.5" y1="8" x2="8.5" y2="8" />
+            </svg>
           </button>
           <button
             type="button"
             onClick={() => onClose(win.id)}
             title="Close"
             aria-label="Close window"
-            style={{
-              width: 24,
-              height: 24,
-              padding: 0,
-              borderRadius: 4,
-              border: "1px solid var(--border-subtle)",
-              background: "var(--bg-surface)",
-              color: "var(--accent-maroon)",
-              cursor: "pointer",
-              fontFamily: "var(--font-mono)",
-              fontSize: 13,
-              lineHeight: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            style={{ ...CONTROL_BTN_STYLE, color: "var(--accent-maroon)" }}
           >
-            ×
+            <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.6">
+              <line x1="2" y1="2" x2="8" y2="8" />
+              <line x1="8" y1="2" x2="2" y2="8" />
+            </svg>
           </button>
         </div>
       </div>

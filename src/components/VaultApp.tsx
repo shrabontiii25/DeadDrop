@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { verifyVaultPin } from "../data/caseData";
 import { CaseConfig } from "../types/os";
 import { audioEngine } from "../utils/audioSynth";
@@ -10,7 +10,15 @@ interface VaultAppProps {
 
 const KEYPAD = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "CLR", "0", "ENT"];
 
+function extractDigit(e: KeyboardEvent): string | null {
+  if (/^[0-9]$/.test(e.key)) return e.key;
+  if (/^Digit[0-9]$/.test(e.code)) return e.code.slice(-1);
+  if (/^Numpad[0-9]$/.test(e.code)) return e.code.slice(-1);
+  return null;
+}
+
 export function VaultApp({ activeCase, onUnlock }: VaultAppProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [pin, setPin] = useState("");
   const [statusMsg, setStatusMsg] = useState("ENTER 4-DIGIT PIN");
   const [attempts, setAttempts] = useState(0);
@@ -70,16 +78,17 @@ export function VaultApp({ activeCase, onUnlock }: VaultAppProps) {
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
 
-      if (/^[0-9]$/.test(e.key)) {
+      const digit = extractDigit(e);
+      if (digit !== null) {
         e.preventDefault();
-        handleKey(e.key);
-      } else if (e.key === "Enter") {
+        handleKey(digit);
+      } else if (e.key === "Enter" || e.code === "Enter" || e.code === "NumpadEnter") {
         e.preventDefault();
         handleKey("ENT");
-      } else if (e.key === "Backspace") {
+      } else if (e.key === "Backspace" || e.code === "Backspace") {
         e.preventDefault();
         handleKey("BKSP");
-      } else if (e.key === "Escape") {
+      } else if (e.key === "Escape" || e.code === "Escape") {
         e.preventDefault();
         handleKey("CLR");
       }
@@ -92,7 +101,19 @@ export function VaultApp({ activeCase, onUnlock }: VaultAppProps) {
   const slots = Array.from({ length: 4 }, (_, idx) => pin[idx] ?? "•");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "var(--font-mono)", fontSize: 11 }}>
+    <div
+      ref={containerRef}
+      tabIndex={0}
+      onClick={() => containerRef.current?.focus()}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        fontFamily: "var(--font-mono)",
+        fontSize: 11,
+        outline: "none",
+      }}
+    >
       <div
         style={{
           padding: "8px 10px",
