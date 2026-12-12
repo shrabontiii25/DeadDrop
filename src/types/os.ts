@@ -32,6 +32,8 @@ export interface MessageEntry {
 
 export interface CaseConfig {
   caseId: string;
+  title: string;
+  difficulty: "STANDARD" | "ELEVATED" | "CRITICAL";
   workstation: string;
   wipeDurationSec: number;
   knockPattern: [number, number];

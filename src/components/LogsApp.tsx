@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { CASE_047, filterSyslogs } from "../data/caseData";
-import { LogEntry } from "../types/os";
+import { filterSyslogs } from "../data/caseData";
+import { CaseConfig, LogEntry } from "../types/os";
+
+interface LogsAppProps {
+  activeCase: CaseConfig;
+}
 
 const LEVELS: Array<"ALL" | LogEntry["level"]> = ["ALL", "INFO", "WARN", "ALERT"];
 
@@ -10,11 +14,11 @@ const LEVEL_COLORS: Record<LogEntry["level"], string> = {
   ALERT: "var(--accent-maroon)",
 };
 
-export function LogsApp() {
+export function LogsApp({ activeCase }: LogsAppProps) {
   const [level, setLevel] = useState<"ALL" | LogEntry["level"]>("ALL");
   const [query, setQuery] = useState("");
 
-  const filtered = filterSyslogs(CASE_047.logs, level, query);
+  const filtered = filterSyslogs(activeCase.logs, level, query);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "var(--font-mono)", fontSize: 11 }}>
@@ -85,9 +89,6 @@ export function LogsApp() {
             <div style={{ color: "var(--text-muted)" }}>{entry.message}</div>
           </div>
         ))}
-        {filtered.length === 0 && (
-          <p style={{ color: "var(--text-muted)", padding: 8 }}>No journal events match current filter.</p>
-        )}
       </div>
     </div>
   );

@@ -49,6 +49,7 @@ export function WindowFrame({
 
   return (
     <section
+      className="win-animate"
       onMouseDown={() => onFocus(win.id)}
       style={{
         position: "absolute",
@@ -64,6 +65,7 @@ export function WindowFrame({
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
+        transition: "border-color 150ms ease, box-shadow 150ms ease",
       }}
     >
       <div
@@ -83,6 +85,7 @@ export function WindowFrame({
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span
+            className={isFocused ? "status-pulse" : undefined}
             style={{
               width: 8,
               height: 8,
