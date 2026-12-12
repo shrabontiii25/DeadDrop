@@ -8,13 +8,13 @@ import { ImageEnhancerApp } from "./components/ImageEnhancerApp";
 import { LogsApp } from "./components/LogsApp";
 import { VaultApp } from "./components/VaultApp";
 import { WindowFrame } from "./components/WindowFrame";
-import { CASE_047 } from "./data/caseData";
+import { CASES, getCaseById } from "./data/caseData";
 import { AppId, GamePhase, WindowState } from "./types/os";
 import { audioEngine } from "./utils/audioSynth";
 
 const INITIAL_WINDOWS: WindowState[] = [
-  { id: "brief", title: "Case Directive", fileName: "case_047.brief", isOpen: true, isMinimized: false, x: 168, y: 56, width: 410, height: 270, zIndex: 2 },
-  { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 168, y: 344, width: 410, height: 245, zIndex: 3 },
+  { id: "brief", title: "Case Directive", fileName: "case.brief", isOpen: true, isMinimized: false, x: 168, y: 56, width: 410, height: 265, zIndex: 2 },
+  { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 168, y: 338, width: 410, height: 245, zIndex: 3 },
   { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: true, isMinimized: false, x: 596, y: 56, width: 410, height: 295, zIndex: 3 },
   { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: false, isMinimized: false, x: 596, y: 368, width: 410, height: 245, zIndex: 2 },
   { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 640, y: 140, width: 390, height: 245, zIndex: 2 },
@@ -22,7 +22,7 @@ const INITIAL_WINDOWS: WindowState[] = [
 ];
 
 const ICON_SUBTITLES: Record<AppId, string> = {
-  brief: "Mission Brief",
+  brief: "Brief & Guide",
   audio: "Audio Capture",
   image: "Bay Still",
   logs: "Auth Journal",
@@ -31,13 +31,28 @@ const ICON_SUBTITLES: Record<AppId, string> = {
 };
 
 export function App() {
+  const [caseIndex, setCaseIndex] = useState<number>(0);
+  const activeCase = CASES[caseIndex] ?? getCaseById(CASES[0].caseId);
+
   const [windows, setWindows] = useState<WindowState[]>(INITIAL_WINDOWS);
   const topZRef = useRef<number>(5);
   const [focusedId, setFocusedId] = useState<AppId>("vault");
-  const [secondsLeft, setSecondsLeft] = useState<number>(CASE_047.wipeDurationSec);
+  const [secondsLeft, setSecondsLeft] = useState<number>(activeCase.wipeDurationSec);
   const [phase, setPhase] = useState<GamePhase>("active");
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
   const [muted, setMuted] = useState<boolean>(false);
+
+  const selectCase = (nextIdx: number) => {
+    const normalizedIdx = ((nextIdx % CASES.length) + CASES.length) % CASES.length;
+    const targetCase = CASES[normalizedIdx];
+    audioEngine.playTone(620, 0.06);
+    setCaseIndex(normalizedIdx);
+    setSecondsLeft(targetCase.wipeDurationSec);
+    setPhase("active");
+    topZRef.current = 5;
+    setWindows(INITIAL_WINDOWS);
+    setFocusedId("vault");
+  };
 
   useEffect(() => {
     document.body.classList.toggle("crt-overlay", crtEnabled);
@@ -104,35 +119,27 @@ export function App() {
     audioEngine.setMuted(next);
   };
 
-  const resetWorkstation = () => {
-    topZRef.current = 5;
-    setWindows(INITIAL_WINDOWS);
-    setFocusedId("vault");
-    setSecondsLeft(CASE_047.wipeDurationSec);
-    setPhase("active");
-  };
-
   const renderWindowContent = (id: AppId) => {
     switch (id) {
       case "brief":
-        return <BriefingApp />;
+        return <BriefingApp activeCase={activeCase} />;
       case "audio":
-        return <AcousticApp />;
+        return <AcousticApp activeCase={activeCase} />;
       case "image":
-        return <ImageEnhancerApp />;
+        return <ImageEnhancerApp activeCase={activeCase} />;
       case "logs":
-        return <LogsApp />;
+        return <LogsApp activeCase={activeCase} />;
       case "comms":
-        return <CommsApp />;
+        return <CommsApp activeCase={activeCase} />;
       case "vault":
-        return <VaultApp onUnlock={() => setPhase("unlocked")} />;
+        return <VaultApp activeCase={activeCase} onUnlock={() => setPhase("unlocked")} />;
     }
   };
 
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const secs = String(secondsLeft % 60).padStart(2, "0");
-  const timerColor =
-    secondsLeft <= 60 ? "var(--accent-maroon)" : secondsLeft <= 180 ? "var(--accent-amber)" : "var(--accent-mint)";
+  const isUrgent = secondsLeft <= 60;
+  const timerColor = isUrgent ? "var(--accent-maroon)" : secondsLeft <= 180 ? "var(--accent-amber)" : "var(--accent-mint)";
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
@@ -151,14 +158,38 @@ export function App() {
           zIndex: 500,
         }}
       >
-        <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <strong style={{ color: "var(--accent-mint)", letterSpacing: 0.6 }}>DEAD//DROP OS v2.4</strong>
-          <span style={{ color: "var(--text-muted)" }}>{CASE_047.caseId}</span>
-          <span style={{ color: "var(--text-muted)" }}>{CASE_047.workstation}</span>
+          <select
+            aria-label="Select Case Level"
+            value={activeCase.caseId}
+            onChange={(e) => {
+              const idx = CASES.findIndex((c) => c.caseId === e.target.value);
+              if (idx >= 0) selectCase(idx);
+            }}
+            style={{
+              background: "var(--bg-elevated)",
+              color: "var(--text-primary)",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: 4,
+              padding: "2px 7px",
+              fontFamily: "inherit",
+              fontSize: 11,
+              cursor: "pointer",
+            }}
+          >
+            {CASES.map((c) => (
+              <option key={c.caseId} value={c.caseId}>
+                {c.caseId} ({c.difficulty})
+              </option>
+            ))}
+          </select>
+          <span style={{ color: "var(--text-muted)" }}>{activeCase.workstation}</span>
         </div>
 
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <span
+            className={isUrgent ? "wipe-urgent" : undefined}
             style={{
               color: timerColor,
               fontWeight: 700,
@@ -259,7 +290,13 @@ export function App() {
         ))}
       </footer>
 
-      <EndScreenModal phase={phase} secondsLeft={secondsLeft} onReset={resetWorkstation} />
+      <EndScreenModal
+        activeCase={activeCase}
+        phase={phase}
+        secondsLeft={secondsLeft}
+        onReset={() => selectCase(caseIndex)}
+        onNextCase={() => selectCase(caseIndex + 1)}
+      />
     </div>
   );
 }
