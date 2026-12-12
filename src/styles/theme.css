@@ -1,0 +1,46 @@
+:root {
+  --bg-canvas: #111113;
+  --bg-surface: #19181b;
+  --bg-elevated: #222026;
+  --border-subtle: rgba(243, 239, 234, 0.12);
+  --text-primary: #f3efea;
+  --text-muted: #9c989d;
+  --accent-maroon: #9e2a47;
+  --accent-mint: #5ec28f;
+  --accent-amber: #e09f3e;
+  --font-display: "Outfit", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(243, 239, 234, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+.crt-overlay::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
