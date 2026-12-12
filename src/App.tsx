@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { AcousticApp } from "./components/AcousticApp";
+import { CommsApp } from "./components/CommsApp";
 import { DesktopIcon } from "./components/DesktopIcon";
+import { EndScreenModal } from "./components/EndScreenModal";
 import { ImageEnhancerApp } from "./components/ImageEnhancerApp";
+import { LogsApp } from "./components/LogsApp";
+import { VaultApp } from "./components/VaultApp";
 import { WindowFrame } from "./components/WindowFrame";
 import { CASE_047 } from "./data/caseData";
 import { AppId, GamePhase, WindowState } from "./types/os";
@@ -9,9 +13,9 @@ import { audioEngine } from "./utils/audioSynth";
 
 const INITIAL_WINDOWS: WindowState[] = [
   { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 156, y: 58, width: 420, height: 245, zIndex: 2 },
-  { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: true, isMinimized: false, x: 184, y: 326, width: 420, height: 295, zIndex: 3 },
-  { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: false, isMinimized: false, x: 604, y: 58, width: 450, height: 260, zIndex: 1 },
-  { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 624, y: 120, width: 400, height: 250, zIndex: 1 },
+  { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: false, isMinimized: false, x: 184, y: 326, width: 420, height: 295, zIndex: 3 },
+  { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: true, isMinimized: false, x: 604, y: 58, width: 450, height: 260, zIndex: 3 },
+  { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 220, y: 120, width: 400, height: 250, zIndex: 2 },
   { id: "vault", title: "Dead-Man Override", fileName: "vault.lock", isOpen: true, isMinimized: false, x: 604, y: 336, width: 340, height: 260, zIndex: 4 },
 ];
 
@@ -28,7 +32,7 @@ export function App() {
   const topZRef = useRef<number>(5);
   const [focusedId, setFocusedId] = useState<AppId>("vault");
   const [secondsLeft, setSecondsLeft] = useState<number>(CASE_047.wipeDurationSec);
-  const [phase] = useState<GamePhase>("active");
+  const [phase, setPhase] = useState<GamePhase>("active");
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
   const [muted, setMuted] = useState<boolean>(false);
 
@@ -39,7 +43,13 @@ export function App() {
   useEffect(() => {
     if (phase !== "active") return;
     const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setPhase("wiped");
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
     return () => window.clearInterval(timer);
   }, [phase]);
@@ -91,18 +101,26 @@ export function App() {
     audioEngine.setMuted(next);
   };
 
+  const resetWorkstation = () => {
+    topZRef.current = 5;
+    setWindows(INITIAL_WINDOWS);
+    setFocusedId("vault");
+    setSecondsLeft(CASE_047.wipeDurationSec);
+    setPhase("active");
+  };
+
   const renderWindowContent = (id: AppId) => {
     switch (id) {
       case "audio":
         return <AcousticApp />;
       case "image":
         return <ImageEnhancerApp />;
-      default:
-        return (
-          <p style={{ color: "var(--text-muted)", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-            Module queued for PR #2 ({id}).
-          </p>
-        );
+      case "logs":
+        return <LogsApp />;
+      case "comms":
+        return <CommsApp />;
+      case "vault":
+        return <VaultApp onUnlock={() => setPhase("unlocked")} />;
     }
   };
 
@@ -224,6 +242,8 @@ export function App() {
           </button>
         ))}
       </footer>
+
+      <EndScreenModal phase={phase} secondsLeft={secondsLeft} onReset={resetWorkstation} />
     </div>
   );
 }
