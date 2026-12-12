@@ -11,21 +11,6 @@ interface WindowFrameProps {
   children: ReactNode;
 }
 
-const CONTROL_BTN_STYLE = {
-  width: 22,
-  height: 22,
-  padding: 0,
-  borderRadius: 4,
-  border: "1px solid var(--border-subtle)",
-  background: "var(--bg-surface)",
-  cursor: "pointer",
-  fontFamily: "var(--font-mono)",
-  fontSize: 12,
-  lineHeight: 1,
-  display: "inline-grid",
-  placeItems: "center",
-} as const;
-
 export function WindowFrame({
   win,
   isFocused,
@@ -114,16 +99,50 @@ export function WindowFrame({
 
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <button
+            type="button"
             onClick={() => onMinimize(win.id)}
             title="Minimize"
-            style={{ ...CONTROL_BTN_STYLE, color: "var(--text-primary)" }}
+            aria-label="Minimize window"
+            style={{
+              width: 24,
+              height: 24,
+              padding: 0,
+              borderRadius: 4,
+              border: "1px solid var(--border-subtle)",
+              background: "var(--bg-surface)",
+              color: "var(--text-primary)",
+              cursor: "pointer",
+              fontFamily: "var(--font-mono)",
+              fontSize: 12,
+              lineHeight: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <span style={{ transform: "translateY(-2px)" }}>_</span>
+            _
           </button>
           <button
+            type="button"
             onClick={() => onClose(win.id)}
             title="Close"
-            style={{ ...CONTROL_BTN_STYLE, color: "var(--accent-maroon)" }}
+            aria-label="Close window"
+            style={{
+              width: 24,
+              height: 24,
+              padding: 0,
+              borderRadius: 4,
+              border: "1px solid var(--border-subtle)",
+              background: "var(--bg-surface)",
+              color: "var(--accent-maroon)",
+              cursor: "pointer",
+              fontFamily: "var(--font-mono)",
+              fontSize: 13,
+              lineHeight: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             ×
           </button>
