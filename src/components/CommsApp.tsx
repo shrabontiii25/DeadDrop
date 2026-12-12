@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { CaseConfig } from "../types/os";
 import { audioEngine } from "../utils/audioSynth";
+import { PixelSprite } from "./PixelSprite";
 
 interface CommsAppProps {
   activeCase: CaseConfig;
@@ -43,7 +44,10 @@ export function CommsApp({ activeCase }: CommsAppProps) {
           fontSize: 11,
         }}
       >
-        <div style={{ color: "var(--accent-amber)", fontWeight: 700 }}>ENCRYPTED RELAY CHANNEL</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--accent-amber)", fontWeight: 700 }}>
+          <PixelSprite variant="bot" size={22} />
+          <span>ENCRYPTED RELAY CHANNEL</span>
+        </div>
         <p style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
           Enter the session key recorded by <code>comms-relay</code> in <code>syslog.auth</code> to decrypt operator messages.
         </p>
@@ -87,7 +91,7 @@ export function CommsApp({ activeCase }: CommsAppProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "var(--font-mono)", fontSize: 11 }}>
       <div style={{ color: "var(--accent-mint)", fontWeight: 700 }}>CHANNEL DECRYPTED // {activeCase.commsPassphrase}</div>
-      {activeCase.messages.map((msg) => (
+      {activeCase.messages.map((msg, idx) => (
         <div
           key={msg.id}
           style={{
@@ -96,13 +100,19 @@ export function CommsApp({ activeCase }: CommsAppProps) {
             border: "1px solid var(--border-subtle)",
             borderRadius: 6,
             lineHeight: 1.45,
+            display: "flex",
+            gap: 8,
+            alignItems: "flex-start",
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-            <strong style={{ color: "var(--accent-mint)" }}>{msg.sender}</strong>
-            <span style={{ color: "var(--text-muted)" }}>{msg.timestamp} UTC</span>
+          <PixelSprite variant={idx === 0 ? "analyst" : "operator"} size={22} />
+          <div style={{ flex: 1 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
+              <strong style={{ color: "var(--accent-mint)" }}>{msg.sender}</strong>
+              <span style={{ color: "var(--text-muted)" }}>{msg.timestamp} UTC</span>
+            </div>
+            <p style={{ color: "var(--text-primary)" }}>{msg.body}</p>
           </div>
-          <p style={{ color: "var(--text-primary)" }}>{msg.body}</p>
         </div>
       ))}
     </div>

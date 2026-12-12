@@ -6,10 +6,10 @@ interface BriefingAppProps {
 }
 
 const STEPS = [
-  { id: "s1", label: "Play beacon_capture.wav & count both knock bursts." },
-  { id: "s2", label: "Boost gain or toggle IR Night Vision for the 2-digit bay." },
-  { id: "s3", label: "Find relay key in syslog.auth & decrypt comms.msg." },
-  { id: "s4", label: "Enter the 4-digit PIN in vault.lock before wipe." },
+  { id: "s1", label: "Play beacon_capture.wav & count knock bursts." },
+  { id: "s2", label: "Boost gain or toggle IR for 2-digit bay tag." },
+  { id: "s3", label: "Find key in syslog.auth & decrypt comms.msg." },
+  { id: "s4", label: "Enter 4-digit PIN in vault.lock before wipe." },
 ];
 
 export function BriefingApp({ activeCase }: BriefingAppProps) {
@@ -22,12 +22,13 @@ export function BriefingApp({ activeCase }: BriefingAppProps) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 11.5, lineHeight: 1.4 }}>
-      <div style={{ display: "flex", gap: 6, fontFamily: "var(--font-mono)", fontSize: 10.5 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 7, fontSize: 11, lineHeight: 1.35 }}>
+      <div style={{ display: "flex", gap: 6, fontFamily: "var(--font-mono)", fontSize: 10 }}>
         <button
+          type="button"
           onClick={() => setTab("mission")}
           style={{
-            padding: "4px 9px",
+            padding: "4px 8px",
             borderRadius: 4,
             border: "1px solid var(--border-subtle)",
             background: tab === "mission" ? "var(--accent-mint)" : "var(--bg-elevated)",
@@ -40,9 +41,10 @@ export function BriefingApp({ activeCase }: BriefingAppProps) {
           CHECKLIST
         </button>
         <button
+          type="button"
           onClick={() => setTab("guide")}
           style={{
-            padding: "4px 9px",
+            padding: "4px 8px",
             borderRadius: 4,
             border: "1px solid var(--border-subtle)",
             background: tab === "guide" ? "var(--accent-mint)" : "var(--bg-elevated)",
@@ -55,6 +57,7 @@ export function BriefingApp({ activeCase }: BriefingAppProps) {
           HOW TO PLAY
         </button>
         <button
+          type="button"
           onClick={() => setShowHint((v) => !v)}
           style={{
             marginLeft: "auto",
@@ -82,26 +85,29 @@ export function BriefingApp({ activeCase }: BriefingAppProps) {
             display: "flex",
             flexDirection: "column",
             gap: 6,
-            fontSize: 11,
+            fontSize: 10.5,
           }}
         >
           <p style={{ color: "var(--text-primary)" }}>
-            <strong>DeadDrop</strong> is a forensic puzzle game inside a simulated desktop OS. A remote-wipe timer counts down until your files are zeroed.
+            <strong>DeadDrop</strong> is a forensic puzzle game inside a simulated OS. Stop the remote wipe before <code>00:00</code>.
           </p>
           <p>
-            Drag windows by their title bar, click icons or dock items to open apps, gather clues from audio, CCTV, logs, and chat, then type the 4-digit PIN into <code>vault.lock</code>.
+            Drag windows by their title bar, open apps from the left rail or dock, gather clues from audio, CCTV, logs, and chat, then enter the 4-digit PIN in <code>vault.lock</code>.
           </p>
         </div>
       ) : (
         <>
           <div
             style={{
-              padding: "6px 9px",
+              padding: "5px 8px",
               background: "rgba(158, 42, 71, 0.14)",
               border: "1px solid rgba(158, 42, 71, 0.45)",
-              borderRadius: 6,
+              borderRadius: 5,
               fontFamily: "var(--font-mono)",
-              fontSize: 10.5,
+              fontSize: 10,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}
           >
             <strong style={{ color: "var(--accent-maroon)" }}>{activeCase.caseId}:</strong> {activeCase.title}
@@ -113,23 +119,25 @@ export function BriefingApp({ activeCase }: BriefingAppProps) {
               return (
                 <button
                   key={step.id}
+                  type="button"
                   onClick={() => toggle(step.id)}
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: 7,
+                    gap: 6,
+                    width: "100%",
                     textAlign: "left",
-                    padding: "4.5px 8px",
+                    padding: "4px 7px",
                     background: "var(--bg-canvas)",
                     border: "1px solid var(--border-subtle)",
                     borderRadius: 5,
                     color: done ? "var(--text-muted)" : "var(--text-primary)",
                     textDecoration: done ? "line-through" : "none",
                     cursor: "pointer",
-                    fontSize: 11,
+                    fontSize: 10.5,
                   }}
                 >
-                  <span style={{ fontFamily: "var(--font-mono)", color: "var(--accent-mint)", fontWeight: 700 }}>
+                  <span style={{ fontFamily: "var(--font-mono)", color: "var(--accent-mint)", fontWeight: 700, flexShrink: 0 }}>
                     [{done ? "✓" : index + 1}]
                   </span>
                   <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

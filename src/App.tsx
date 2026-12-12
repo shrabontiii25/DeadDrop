@@ -6,6 +6,7 @@ import { DesktopIcon } from "./components/DesktopIcon";
 import { EndScreenModal } from "./components/EndScreenModal";
 import { ImageEnhancerApp } from "./components/ImageEnhancerApp";
 import { LogsApp } from "./components/LogsApp";
+import { PixelSprite } from "./components/PixelSprite";
 import { VaultApp } from "./components/VaultApp";
 import { WindowFrame } from "./components/WindowFrame";
 import { CASES, getCaseById } from "./data/caseData";
@@ -159,6 +160,7 @@ export function App() {
         }}
       >
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <PixelSprite variant="operator" size={20} />
           <strong style={{ color: "var(--accent-mint)", letterSpacing: 0.6 }}>DEAD//DROP OS v2.4</strong>
           <select
             aria-label="Select Case Level"
@@ -202,12 +204,14 @@ export function App() {
             WIPE IN {mins}:{secs}
           </span>
           <button
+            type="button"
             onClick={() => setCrtEnabled((v) => !v)}
             style={{ background: "var(--bg-elevated)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", padding: "4px 9px", borderRadius: 5, cursor: "pointer", fontFamily: "inherit", fontSize: 11 }}
           >
             CRT: {crtEnabled ? "ON" : "OFF"}
           </button>
           <button
+            type="button"
             onClick={toggleMute}
             style={{ background: "var(--bg-elevated)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", padding: "4px 9px", borderRadius: 5, cursor: "pointer", fontFamily: "inherit", fontSize: 11 }}
           >
@@ -272,6 +276,7 @@ export function App() {
       >
         {windows.map((win) => (
           <button
+            type="button"
             key={win.id}
             onClick={() => handleDockClick(win.id)}
             style={{
