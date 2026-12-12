@@ -1,21 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { AcousticApp } from "./components/AcousticApp";
+import { BriefingApp } from "./components/BriefingApp";
+import { CommsApp } from "./components/CommsApp";
 import { DesktopIcon } from "./components/DesktopIcon";
+import { EndScreenModal } from "./components/EndScreenModal";
 import { ImageEnhancerApp } from "./components/ImageEnhancerApp";
+import { LogsApp } from "./components/LogsApp";
+import { VaultApp } from "./components/VaultApp";
 import { WindowFrame } from "./components/WindowFrame";
 import { CASE_047 } from "./data/caseData";
 import { AppId, GamePhase, WindowState } from "./types/os";
 import { audioEngine } from "./utils/audioSynth";
 
 const INITIAL_WINDOWS: WindowState[] = [
-  { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 156, y: 58, width: 420, height: 245, zIndex: 2 },
-  { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: true, isMinimized: false, x: 184, y: 326, width: 420, height: 295, zIndex: 3 },
-  { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: false, isMinimized: false, x: 604, y: 58, width: 450, height: 260, zIndex: 1 },
-  { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 624, y: 120, width: 400, height: 250, zIndex: 1 },
-  { id: "vault", title: "Dead-Man Override", fileName: "vault.lock", isOpen: true, isMinimized: false, x: 604, y: 336, width: 340, height: 260, zIndex: 4 },
+  { id: "brief", title: "Case Directive", fileName: "case_047.brief", isOpen: true, isMinimized: false, x: 168, y: 56, width: 410, height: 270, zIndex: 2 },
+  { id: "audio", title: "Acoustic Analyzer", fileName: "beacon_capture.wav", isOpen: true, isMinimized: false, x: 168, y: 344, width: 410, height: 245, zIndex: 3 },
+  { id: "image", title: "IR Photo Enhancer", fileName: "server_rack.png", isOpen: true, isMinimized: false, x: 596, y: 56, width: 410, height: 295, zIndex: 3 },
+  { id: "logs", title: "Journal Telemetry", fileName: "syslog.auth", isOpen: false, isMinimized: false, x: 596, y: 368, width: 410, height: 245, zIndex: 2 },
+  { id: "comms", title: "Local Relay", fileName: "comms.msg", isOpen: false, isMinimized: false, x: 640, y: 140, width: 390, height: 245, zIndex: 2 },
+  { id: "vault", title: "Dead-Man Override", fileName: "vault.lock", isOpen: true, isMinimized: false, x: 1024, y: 56, width: 320, height: 270, zIndex: 4 },
 ];
 
 const ICON_SUBTITLES: Record<AppId, string> = {
+  brief: "Mission Brief",
   audio: "Audio Capture",
   image: "Bay Still",
   logs: "Auth Journal",
@@ -28,7 +35,7 @@ export function App() {
   const topZRef = useRef<number>(5);
   const [focusedId, setFocusedId] = useState<AppId>("vault");
   const [secondsLeft, setSecondsLeft] = useState<number>(CASE_047.wipeDurationSec);
-  const [phase] = useState<GamePhase>("active");
+  const [phase, setPhase] = useState<GamePhase>("active");
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
   const [muted, setMuted] = useState<boolean>(false);
 
@@ -39,7 +46,13 @@ export function App() {
   useEffect(() => {
     if (phase !== "active") return;
     const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setPhase("wiped");
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
     return () => window.clearInterval(timer);
   }, [phase]);
@@ -91,18 +104,28 @@ export function App() {
     audioEngine.setMuted(next);
   };
 
+  const resetWorkstation = () => {
+    topZRef.current = 5;
+    setWindows(INITIAL_WINDOWS);
+    setFocusedId("vault");
+    setSecondsLeft(CASE_047.wipeDurationSec);
+    setPhase("active");
+  };
+
   const renderWindowContent = (id: AppId) => {
     switch (id) {
+      case "brief":
+        return <BriefingApp />;
       case "audio":
         return <AcousticApp />;
       case "image":
         return <ImageEnhancerApp />;
-      default:
-        return (
-          <p style={{ color: "var(--text-muted)", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-            Module queued for PR #2 ({id}).
-          </p>
-        );
+      case "logs":
+        return <LogsApp />;
+      case "comms":
+        return <CommsApp />;
+      case "vault":
+        return <VaultApp onUnlock={() => setPhase("unlocked")} />;
     }
   };
 
@@ -115,9 +138,10 @@ export function App() {
     <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
       <header
         style={{
-          height: 40,
-          padding: "0 16px",
-          background: "var(--bg-surface)",
+          height: 42,
+          padding: "0 18px",
+          background: "rgba(25, 24, 27, 0.92)",
+          backdropFilter: "blur(8px)",
           borderBottom: "1px solid var(--border-subtle)",
           display: "flex",
           alignItems: "center",
@@ -128,24 +152,33 @@ export function App() {
         }}
       >
         <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-          <strong style={{ color: "var(--accent-mint)" }}>DEAD//DROP OS v2.4</strong>
+          <strong style={{ color: "var(--accent-mint)", letterSpacing: 0.6 }}>DEAD//DROP OS v2.4</strong>
           <span style={{ color: "var(--text-muted)" }}>{CASE_047.caseId}</span>
           <span style={{ color: "var(--text-muted)" }}>{CASE_047.workstation}</span>
         </div>
 
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <span style={{ color: timerColor, fontWeight: 700 }}>
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <span
+            style={{
+              color: timerColor,
+              fontWeight: 700,
+              padding: "3px 10px",
+              borderRadius: 5,
+              background: "rgba(17, 17, 19, 0.75)",
+              border: `1px solid ${timerColor}`,
+            }}
+          >
             WIPE IN {mins}:{secs}
           </span>
           <button
             onClick={() => setCrtEnabled((v) => !v)}
-            style={{ background: "var(--bg-elevated)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", padding: "3px 8px", borderRadius: 4, cursor: "pointer", fontFamily: "inherit", fontSize: 11 }}
+            style={{ background: "var(--bg-elevated)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", padding: "4px 9px", borderRadius: 5, cursor: "pointer", fontFamily: "inherit", fontSize: 11 }}
           >
             CRT: {crtEnabled ? "ON" : "OFF"}
           </button>
           <button
             onClick={toggleMute}
-            style={{ background: "var(--bg-elevated)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", padding: "3px 8px", borderRadius: 4, cursor: "pointer", fontFamily: "inherit", fontSize: 11 }}
+            style={{ background: "var(--bg-elevated)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", padding: "4px 9px", borderRadius: 5, cursor: "pointer", fontFamily: "inherit", fontSize: 11 }}
           >
             AUDIO: {muted ? "MUTED" : "ON"}
           </button>
@@ -156,11 +189,11 @@ export function App() {
         <aside
           style={{
             position: "absolute",
-            left: 18,
-            top: 18,
+            left: 16,
+            top: 16,
             display: "flex",
             flexDirection: "column",
-            gap: 12,
+            gap: 10,
             zIndex: 1,
           }}
         >
@@ -195,8 +228,9 @@ export function App() {
 
       <footer
         style={{
-          height: 46,
-          background: "var(--bg-surface)",
+          height: 48,
+          background: "rgba(25, 24, 27, 0.92)",
+          backdropFilter: "blur(8px)",
           borderTop: "1px solid var(--border-subtle)",
           display: "flex",
           alignItems: "center",
@@ -212,18 +246,20 @@ export function App() {
             style={{
               background: win.isOpen ? "var(--bg-elevated)" : "transparent",
               color: win.isOpen && !win.isMinimized ? "var(--accent-mint)" : "var(--text-muted)",
-              border: `1px solid ${focusedId === win.id && win.isOpen ? "rgba(94, 194, 143, 0.45)" : "var(--border-subtle)"}`,
-              padding: "5px 12px",
+              border: `1px solid ${focusedId === win.id && win.isOpen ? "rgba(94, 194, 143, 0.5)" : "var(--border-subtle)"}`,
+              padding: "6px 12px",
               borderRadius: 6,
               cursor: "pointer",
               fontFamily: "var(--font-mono)",
-              fontSize: 12,
+              fontSize: 11.5,
             }}
           >
             {win.fileName}
           </button>
         ))}
       </footer>
+
+      <EndScreenModal phase={phase} secondsLeft={secondsLeft} onReset={resetWorkstation} />
     </div>
   );
 }
